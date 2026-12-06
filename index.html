@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>キャスト接客タイマー</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fbf4f6;--card:#fff;--ink:#2a1d28;--sub:#7d6a78;--line:#ecdde4;--ac:#d6457c;--ac2:#fde3ee;--warn:#e08a00;--ng:#d33a3a;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1a1319;--card:#261c25;--ink:#f6e9f0;--sub:#b39ba9;--line:#3a2c39;--ac:#ff6fa5;--ac2:#3c2233;--warn:#ffb340;--ng:#ff6b6b;}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1a1319;--card:#261c25;--ink:#f6e9f0;--sub:#b39ba9;--line:#3a2c39;--ac:#ff6fa5;--ac2:#3c2233;--warn:#ffb340;--ng:#ff6b6b;}
+html{overflow-x:hidden}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:15px/1.5 "Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;max-width:560px;padding:0 10px 30px;overflow-x:hidden}
+
+header{padding:8px 0 4px;display:flex;align-items:center;gap:8px}
+h1{font-size:15px;margin:0;white-space:nowrap}
+nav{display:flex;gap:5px;flex:1}
+nav button{flex:1;padding:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;font:inherit;font-weight:700}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:6px 0;min-width:0}
+.card.run{border:2px solid var(--ac)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sp{flex:1}
+.sub{color:var(--sub);font-size:13px}
+input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0}
+input[type=number]{width:84px}
+button{font:inherit;cursor:pointer}
+.b{padding:8px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px}
+.b.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
+.b.s{padding:4px 10px}
+.big{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap}
+.big small{font-size:13px;font-weight:700}
+.over{color:var(--ng)}.near{color:var(--warn)}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--ac);width:0}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:20px;background:var(--ac2);overflow:hidden}
+.chip button{border:0;background:none;color:var(--ink);padding:5px 10px;font-weight:800}
+.chip span{padding:0 4px;font-size:13px;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}
+.tabs{display:flex;gap:5px;overflow-x:auto;padding:4px 0}
+.t{flex:none;padding:7px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;font-weight:700;white-space:nowrap}
+.t.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.t.r::after{content:" ●"}
+.t.n{border-color:var(--warn)}.t.o{border-color:var(--ng);color:var(--ng)}.t.on.o{background:var(--ng);color:#fff}
+#toasts{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:20;display:flex;flex-direction:column;gap:6px;max-width:536px;margin:0 auto}
+.toast{background:var(--ac);color:#fff;border-radius:12px;padding:12px;font-weight:700;display:flex;gap:8px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.toast.w{background:var(--warn);color:#000}
+.toast button{margin-left:auto;border:0;background:rgba(255,255,255,.3);color:inherit;border-radius:8px;padding:4px 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.6 inherit}
+label.l{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+.empty{text-align:center;color:var(--sub);padding:24px 0}
+#add input{padding:6px;font-size:14px}
+</style>
+</head>
+<body>
+<div id="toasts"></div>
+<header>
+<h1>🎀 接客タイマー</h1>
+<nav><button data-tab="main" class="on">接客</button><button data-tab="sum">集計</button><button data-tab="set">設定</button></nav>
+</header>
+<div id="ptabs"></div>
+
+<div id="add" class="card">
+<input id="nm" placeholder="お客様の名前(例: Aさん)" style="width:100%">
+<div class="row" style="margin-top:6px">
+<span class="sub">来店</span><input id="ar" type="time" style="width:110px">
+<span class="sub">退店</span><input id="lv" type="time" value="23:00" style="width:110px">
+<span class="sp"></span><button class="b p" data-a="add">追加</button>
+</div>
+</div>
+
+<main id="app"></main>
+
+<script>
+var DEF={base:5,drinkPrice:1000,drinkMin:5,per:5,adj:1,warn:1,sound:false,
+bottles:[{p:7000,m:null},{p:13000,m:null},{p:18000,m:null}]};
+var S=load(),tab="main",pend=null,actx=null,showAdd=false;
+function load(){var j=null;try{j=JSON.parse(localStorage.getItem("cast2"))}catch(e){}
+if(!j||!j.set||!j.guests)j={set:JSON.parse(JSON.stringify(DEF)),guests:[]};
+for(var k in DEF)if(j.set[k]===undefined)j.set[k]=DEF[k];
+j.guests.forEach(function(g){g.oth=g.oth||[]});return j}
+function save(){try{localStorage.setItem("cast2",JSON.stringify(S))}catch(e){}}
+function $(s){return document.querySelector(s)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function yen(n){return"¥"+n.toLocaleString()}
+function now(){return Date.now()}
+function hm(d){return("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+function G(id){return S.guests.filter(function(g){return g.id==id})[0]}
+function bmin(b){return b.m!=null?b.m:Math.round(b.p/1000*S.set.per)}
+function omin(o){return o.m!=null?o.m:Math.round(o.a/1000*S.set.per)}
+function totalMin(g){var t=S.set.base+g.drinks*S.set.drinkMin;S.set.bottles.forEach(function(b){t+=(g.bots[b.p]||0)*bmin(b)});g.oth.forEach(function(o){t+=omin(o)});return t}
+function amount(g){var t=g.drinks*S.set.drinkPrice;for(var p in g.bots)t+=Number(p)*g.bots[p];g.oth.forEach(function(o){t+=o.a});return t}
+function el(g){return g.talked+(g.run?now()-g.run:0)}
+function fmt(ms){var s=Math.round(Math.abs(ms)/1000),m=Math.floor(s/60);s=s%60;return m+"<small>分</small> "+("0"+s).slice(-2)+"<small>秒</small>"}
+function mins(t){var a=t.split(":");return+a[0]*60+ +a[1]}
+function stay(g){var d=mins(g.lv)-mins(g.ar);return d<=0?d+1440:d}
+function leaveInfo(g){var n=new Date(),nm=n.getHours()*60+n.getMinutes(),a=mins(g.ar),l=mins(g.lv),day=864e5,t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
+var A=t0+a*6e4,L=t0+l*6e4;if(l<=a){if(nm<l)A-=day;else L+=day}
+return{started:now()>=A,rem:L-now()}}
+function stopAll(){S.guests.forEach(function(g){if(g.run){g.talked+=now()-g.run;g.run=null}})}
+
+function beep(){if(!S.set.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(function(t){var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g);g.connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.15)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}}
+function toast(msg,w){var d=document.createElement("div");d.className="toast"+(w?" w":"");d.innerHTML="<span>"+esc(msg)+"</span><button>閉じる</button>";d.querySelector("button").onclick=function(){d.remove()};$("#toasts").appendChild(d);beep();
+try{if(window.Notification&&Notification.permission==="granted")new Notification("接客タイマー",{body:msg})}catch(e){}}
+
+function render(){
+$("#add").style.display=tab==="main"&&(showAdd||!S.guests.length)?"":"none";
+document.querySelectorAll("nav button").forEach(function(b){b.className=b.dataset.tab===tab?"on":""});
+$("#app").innerHTML=tab==="main"?viewMain():tab==="sum"?viewSum():viewSet();$("#ptabs").innerHTML=tab==="main"?ptabs():"";tick();save()}
+
+function viewMain(){
+if(!S.guests.length)return'<div class="empty">名前と来店・退店時間を入れて追加してください</div>';
+var g=G(S.sel)||S.guests[0],id=g.id;S.sel=id;
+var tabs='<div class="tabs">'+S.guests.map(function(x){return'<button class="t" data-t="'+x.id+'" data-a="sel" data-id="'+x.id+'">'+esc(x.name)+'</button>'}).join("")+'<button class="t" data-a="showadd">＋</button></div>';
+var chips=S.set.bottles.map(function(b){return'<span class="chip"><button data-a="b-" data-id="'+id+'" data-p="'+b.p+'">−</button><span>'+b.p.toLocaleString()+'×'+(g.bots[b.p]||0)+'</span><button data-a="b+" data-id="'+id+'" data-p="'+b.p+'">＋</button></span>'}).join("");
+var oc=g.oth.map(function(o,i){return'<span class="chip"><span style="padding-left:10px">'+esc(o.n)+' '+yen(o.a)+'('+omin(o)+'分)</span><button data-a="odel" data-id="'+id+'" data-i="'+i+'">×</button></span>'}).join("");
+return '<div class="card'+(g.run?" run":"")+'">'+
+'<div class="row"><b style="font-size:18px">'+esc(g.name)+'</b><span class="sp"></span><button class="b s" data-a="del" data-id="'+id+'">'+(pend===id?"本当に削除":"削除")+'</button></div>'+
+'<div class="sub">'+g.ar+"〜"+g.lv+"(滞在"+stay(g)+'分) <span data-lv="'+id+'"></span></div>'+
+'<div class="row" style="flex-wrap:nowrap;margin-top:8px"><div class="big" data-rem="'+id+'"></div><span class="sp"></span><button class="b p" style="min-width:100px;padding:12px" data-a="tog" data-id="'+id+'">'+(g.run?"⏸ 停止":"▶ 話す")+'</button></div>'+
+'<div class="bar"><i data-bar="'+id+'"></i></div>'+
+'<div class="row"><b data-info="'+id+'"></b><span class="sp"></span><b>'+yen(amount(g))+'</b></div>'+
+'<div class="row" style="margin-top:8px"><span class="chip"><button data-a="d-" data-id="'+id+'">−</button><span>キャスドリ ×'+g.drinks+'</span><button data-a="d+" data-id="'+id+'">＋</button></span>'+
+'<span class="sp"></span><span class="sub">会話調整</span><button class="b s" data-a="adj" data-id="'+id+'" data-v="-1">−'+S.set.adj+'分</button><button class="b s" data-a="adj" data-id="'+id+'" data-v="1">+'+S.set.adj+'分</button></div>'+
+'<div class="chips"><span class="sub">ボトル</span>'+chips+'</div>'+
+'<div class="chips"><span class="sub">その他</span>'+oc+'</div>'+
+'<div class="row" style="margin-top:6px;gap:4px;flex-wrap:nowrap"><input id="ol" placeholder="内容" style="flex:1;width:0;min-width:40px"><input id="oa" type="number" inputmode="numeric" placeholder="円" style="width:76px"><input id="om" type="number" inputmode="numeric" placeholder="分" style="width:52px"><button class="b" data-a="oadd" data-id="'+id+'">追加</button></div>'+
+'<div class="sub" style="margin-top:2px">分は空欄で自動(1,000円=' +S.set.per+'分)</div></div>'}
+
+function ptabs(){return S.guests.length?'<div class="tabs">'+S.guests.map(function(x){return'<button class="t" data-t="'+x.id+'" data-a="sel" data-id="'+x.id+'">'+esc(x.name)+'</button>'}).join("")+'<button class="t" data-a="showadd">＋</button></div>':""}
+function bl(g){var a=[];S.set.bottles.forEach(function(b){if(g.bots[b.p])a.push(b.p.toLocaleString()+"円×"+g.bots[b.p])});g.oth.forEach(function(o){a.push(o.n+yen(o.a))});return a}
+function sumLines(){return S.guests.map(function(g){
+return g.name+" ("+g.ar+"〜"+g.lv+")\n  キャスドリ "+g.drinks+"杯 / ボトル・その他 "+(bl(g).join(", ")||"なし")+"\n  合計 "+yen(amount(g))+" / 会話 "+Math.round(el(g)/60000)+"分(設定 "+totalMin(g)+"分)"})}
+function viewSum(){
+if(!S.guests.length)return'<div class="empty">まだお客様がいません</div>';
+var tot=0,tm=0,rows=S.guests.map(function(g){tot+=amount(g);tm+=el(g);
+return"<tr><td><b>"+esc(g.name)+"</b></td><td>"+g.drinks+"杯</td><td>"+(bl(g).map(esc).join("<br>")||"-")+"</td><td>"+yen(amount(g))+"</td><td>"+Math.round(el(g)/60000)+"/"+totalMin(g)+"分</td></tr>"}).join("");
+return'<div class="card" style="overflow-x:auto"><table><tr><th>名前</th><th>ドリンク</th><th>ボトル他</th><th>金額</th><th>会話/設定</th></tr>'+rows+'<tr><td colspan="3"><b>合計</b></td><td><b>'+yen(tot)+'</b></td><td>'+Math.round(tm/60000)+'分</td></tr></table></div>'+
+'<div class="card"><pre>'+esc(sumLines().join("\n"))+'</pre><button class="b p" data-a="copy">テキストをコピー</button> <span class="sub" id="cm"></span></div>'+
+'<div class="card"><button class="b" data-a="reset">'+(pend==="reset"?"本当に全員を消去する":"全員をリセット(営業終了)")+'</button></div>'}
+
+function viewSet(){var s=S.set;
+var bs=s.bottles.map(function(b,i){return'<div class="row" style="margin:4px 0"><input type="number" data-bi="'+i+'" data-k="p" value="'+b.p+'"><span class="sub">円 →</span><input type="number" data-bi="'+i+'" data-k="m" value="'+bmin(b)+'" style="width:64px"><span class="sub">分</span>'+(b.m!=null?'<button class="b s" data-a="bauto" data-i="'+i+'">自動に戻す</button>':'<span class="sub">自動</span>')+'<button class="b s" data-a="bdel" data-i="'+i+'">削除</button></div>'}).join("");
+return'<div class="card"><b>お話時間のルール</b><div class="sub">お話時間 = 基本 + キャスドリ分 + ボトル・その他の分</div>'+
+'<label class="l">基本<input type="number" data-s="base" value="'+s.base+'">分</label>'+
+'<label class="l">キャスドリ1杯<input type="number" data-s="drinkPrice" value="'+s.drinkPrice+'">円 → +<input type="number" data-s="drinkMin" value="'+s.drinkMin+'" style="width:64px">分</label>'+
+'<label class="l">会話調整ボタン<input type="number" data-s="adj" value="'+s.adj+'" style="width:64px">分ずつ</label>'+
+'<label class="l">1,000円につき<input type="number" data-s="per" value="'+s.per+'" style="width:64px">分<span class="sub">(ボトル・その他の自動計算)</span></label>'+
+'<b>ボトル(金額 → 追加時間)</b><div class="sub">分数を書き換えると手動、「自動に戻す」で元に戻ります</div>'+bs+'<button class="b" data-a="badd" style="margin-top:6px">ボトルを追加</button></div>'+
+'<div class="card"><b>通知</b>'+
+'<label class="l">終了の<input type="number" data-s="warn" value="'+s.warn+'" style="width:64px">分前にお知らせ(0でなし)</label>'+
+'<label class="l"><input type="checkbox" data-s="sound"'+(s.sound?" checked":"")+'>音で知らせる</label>'+
+(window.Notification?'<button class="b" data-a="perm">端末の通知も許可する</button>':'<div class="sub">この画面では端末通知は使えません。画面内のバナーと音で知らせます。</div>')+
+'<div class="sub" style="margin-top:8px">画面を開いたままにしてください。画面を閉じると通知が遅れることがあります。iPhoneはマナーモード(消音)だと音が鳴りません。バイブも使えません。</div></div>'}
+
+function tick(){S.guests.forEach(function(g){
+var tm=totalMin(g)*6e4,rem=tm-el(g),w=S.set.warn*6e4;
+if(g.run){if(rem>w)g.nw=false;if(rem>0)g.ne=false;
+if(w>0&&rem<=w&&rem>0&&!g.nw){g.nw=true;toast(g.name+"さん あと"+Math.ceil(rem/6e4)+"分で時間です",true)}
+if(rem<=0&&!g.ne){g.ne=true;toast(g.name+"さん お話時間になりました")}}
+var t=$('[data-t="'+g.id+'"]');if(t)t.className="t"+(g.id===S.sel?" on":"")+(g.run?" r":"")+(rem<=0?" o":w>0&&rem<=w?" n":"");
+var r=$('[data-rem="'+g.id+'"]');if(!r)return;
+r.innerHTML="<small>"+(rem<0?"超過 ":"残り ")+"</small>"+fmt(rem);r.className="big"+(rem<=0?" over":w>0&&rem<=w?" near":"");
+var b=$('[data-bar="'+g.id+'"]');if(b)b.style.width=Math.min(100,el(g)/tm*100)+"%";
+var i=$('[data-info="'+g.id+'"]');if(i)i.textContent="話した "+Math.floor(el(g)/6e4)+" / "+totalMin(g)+"分";
+var l=$('[data-lv="'+g.id+'"]');if(l){var v=leaveInfo(g);l.textContent=!v.started?"/ 来店前":v.rem>0?"/ 退店まで"+Math.floor(v.rem/6e4)+"分":"/ 退店時刻を過ぎました"}})}
+setInterval(tick,1000);setInterval(save,10000);
+
+document.addEventListener("click",function(e){
+var t=e.target.closest("[data-tab],[data-a]");if(!t)return;
+if(t.dataset.tab){tab=t.dataset.tab;pend=null;render();return}
+var a=t.dataset.a,g=G(t.dataset.id),p=t.dataset.p;
+if(a!=="del"&&a!=="reset")pend=null;
+if(a==="add"){var n=$("#nm").value.trim();if(!n){$("#nm").focus();return}
+var id=now();S.guests.push({id:id,name:n,ar:$("#ar").value||hm(new Date()),lv:$("#lv").value||"23:00",drinks:0,bots:{},oth:[],talked:0,run:null});S.sel=id;showAdd=false;$("#nm").value="";$("#ar").value=hm(new Date())}
+else if(a==="sel")S.sel=g.id;
+else if(a==="showadd")showAdd=!showAdd;
+else if(a==="tog"){if(g.run){g.talked+=now()-g.run;g.run=null}else{stopAll();g.run=now();if(S.set.sound){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(x){}}}}
+else if(a==="d+")g.drinks++;
+else if(a==="d-")g.drinks=Math.max(0,g.drinks-1);
+else if(a==="b+")g.bots[p]=(g.bots[p]||0)+1;
+else if(a==="b-")g.bots[p]=Math.max(0,(g.bots[p]||0)-1);
+else if(a==="oadd"){var am=Number($("#oa").value)||0,mm=$("#om").value;if(!am&&mm==="")return;g.oth.push({n:$("#ol").value.trim()||"その他",a:am,m:mm===""?null:Number(mm)})}
+else if(a==="odel")g.oth.splice(+t.dataset.i,1);
+else if(a==="adj")g.talked=Math.max(0,g.talked+Number(t.dataset.v)*S.set.adj*6e4);
+else if(a==="del"){if(pend===g.id){S.guests=S.guests.filter(function(x){return x!==g});S.sel=null;pend=null}else pend=g.id}
+else if(a==="reset"){if(pend==="reset"){S.guests=[];S.sel=null;pend=null}else pend="reset"}
+else if(a==="badd")S.set.bottles.push({p:10000,m:null});
+else if(a==="bauto")S.set.bottles[+t.dataset.i].m=null;
+else if(a==="bdel")S.set.bottles.splice(+t.dataset.i,1);
+else if(a==="perm"){try{Notification.requestPermission().then(function(r){toast(r==="granted"?"通知が許可されました":"通知は許可されていません",true)})}catch(x){toast("この端末では使えません",true)}return}
+else if(a==="copy"){var tx=sumLines().join("\n");var ok=function(){$("#cm").textContent="コピーしました"};
+try{navigator.clipboard.writeText(tx).then(ok,function(){$("#cm").textContent="長押しでコピーしてください"})}catch(x){$("#cm").textContent="長押しでコピーしてください"}return}
+render()});
+
+document.addEventListener("change",function(e){var t=e.target;
+if(t.dataset.s){var k=t.dataset.s;S.set[k]=k==="sound"?t.checked:Math.max(0,Number(t.value)||0);if(k==="per")render();else save()}
+else if(t.dataset.bi!==undefined){S.set.bottles[+t.dataset.bi][t.dataset.k]=Math.max(0,Number(t.value)||0);render()}});
+
+$("#ar").value=hm(new Date());
+render();
+</script>
+</body>
+</html>
