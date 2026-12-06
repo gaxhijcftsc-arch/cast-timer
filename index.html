@@ -14,7 +14,7 @@ html{overflow-x:hidden}
 *{box-sizing:border-box}
 body{margin:0 auto;background:var(--bg);color:var(--ink);font:15px/1.5 "Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;max-width:560px;padding:0 10px 30px;overflow-x:hidden}
 
-header{padding:8px 0 4px;display:flex;align-items:center;gap:8px}
+header{padding:26px 0 4px;display:flex;align-items:center;gap:8px}
 h1{font-size:15px;margin:0;white-space:nowrap}
 nav{display:flex;gap:5px;flex:1}
 nav button{flex:1;padding:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;font:inherit;font-weight:700}
@@ -113,7 +113,7 @@ document.querySelectorAll("nav button").forEach(function(b){b.className=b.datase
 $("#app").innerHTML=tab==="main"?viewMain():tab==="sum"?viewSum():viewSet();$("#ptabs").innerHTML=tab==="main"?ptabs():"";tick();save()}
 
 function viewMain(){
-if(!S.guests.length)return'<div class="empty">名前と来店・退店時間を入れて追加してください</div>';
+if(!S.guests.length)return'<div class="empty">名前と来店時間を入れて追加してください</div>';
 var g=G(S.sel)||S.guests[0],id=g.id;S.sel=id;
 var tabs='<div class="tabs">'+S.guests.map(function(x){return'<button class="t" data-t="'+x.id+'" data-a="sel" data-id="'+x.id+'">'+esc(x.name)+'</button>'}).join("")+'<button class="t" data-a="showadd">＋</button></div>';
 var chips=S.set.bottles.map(function(b){return'<span class="chip"><button data-a="b-" data-id="'+id+'" data-p="'+b.p+'">−</button><span>'+b.p.toLocaleString()+'×'+(g.bots[b.p]||0)+'</span><button data-a="b+" data-id="'+id+'" data-p="'+b.p+'">＋</button></span>'}).join("");
