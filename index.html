@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>キャスト接客タイマー</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🥂</text></svg>">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#fbf4f6;--card:#fff;--ink:#2a1d28;--sub:#7d6a78;--line:#ecdde4;--ac:#d6457c;--ac2:#fde3ee;--warn:#e08a00;--ng:#d33a3a;}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1a1319;--card:#261c25;--ink:#f6e9f0;--sub:#b39ba9;--line:#3a2c39;--ac:#ff6fa5;--ac2:#3c2233;--warn:#ffb340;--ng:#ff6b6b;}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#1a1319;--card:#261c25;--ink:#f6e9f0;--sub:#b39ba9;--line:#3a2c39;--ac:#ff6fa5;--ac2:#3c2233;--warn:#ffb340;--ng:#ff6b6b;}
+--bg:#fdf1f8;--card:#fff;--ink:#4a2c43;--sub:#8d6683;--line:#f5cfe3;--ac:#e45c9f;--ac2:#ece4fb;--warn:#e08a00;--ng:#d33a3a;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1f1426;--card:#2b1c34;--ink:#fbeaf6;--sub:#c3a3bb;--line:#46304f;--ac:#ff7ab8;--ac2:#3a2a52;--warn:#ffb340;--ng:#ff6b6b;}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1f1426;--card:#2b1c34;--ink:#fbeaf6;--sub:#c3a3bb;--line:#46304f;--ac:#ff7ab8;--ac2:#3a2a52;--warn:#ffb340;--ng:#ff6b6b;}
 html{overflow-x:hidden}
 *{box-sizing:border-box}
 body{margin:0 auto;background:var(--bg);color:var(--ink);font:15px/1.5 "Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;max-width:560px;padding:0 10px 30px;overflow-x:hidden}
@@ -18,18 +19,18 @@ h1{font-size:15px;margin:0;white-space:nowrap}
 nav{display:flex;gap:5px;flex:1}
 nav button{flex:1;padding:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;font:inherit;font-weight:700}
 nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:6px 0;min-width:0}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:12px;margin:6px 0;min-width:0}
 .card.run{border:2px solid var(--ac)}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sp{flex:1}
 .sub{color:var(--sub);font-size:13px}
-input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0}
+input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-width:0}
 input[type=number]{width:84px}
 button{font:inherit;cursor:pointer}
-.b{padding:8px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px}
+.b{padding:8px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px}
 .b.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
 .b.s{padding:4px 10px}
-.big{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap}
+.big{color:var(--ac);font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap}
 .big small{font-size:13px;font-weight:700}
 .over{color:var(--ng)}.near{color:var(--warn)}
 .bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}
@@ -39,9 +40,9 @@ button{font:inherit;cursor:pointer}
 .chip span{padding:0 4px;font-size:13px;font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}
 .tabs{display:flex;gap:5px;overflow-x:auto;padding:4px 0}
-.t{flex:none;padding:7px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;font-weight:700;white-space:nowrap}
+.t{flex:none;padding:7px 14px;border:1px solid var(--line);background:var(--ac2);color:var(--ink);border-radius:20px;font-weight:700;white-space:nowrap}
 .t.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-.t.r::after{content:" ●"}
+.t.r::after{content:" ●"}.t.lf{border-style:dashed}.t.lf:not(.on){color:var(--sub)}
 .t.n{border-color:var(--warn)}.t.o{border-color:var(--ng);color:var(--ng)}.t.on.o{background:var(--ng);color:#fff}
 #toasts{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:20;display:flex;flex-direction:column;gap:6px;max-width:536px;margin:0 auto}
 .toast{background:var(--ac);color:#fff;border-radius:12px;padding:12px;font-weight:700;display:flex;gap:8px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
@@ -58,7 +59,7 @@ label.l{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
 <body>
 <div id="toasts"></div>
 <header>
-<h1>🎀 接客タイマー</h1>
+<h1>🥂 接客タイマー</h1>
 <nav><button data-tab="main" class="on">接客</button><button data-tab="sum">集計</button><button data-tab="set">設定</button></nav>
 </header>
 <div id="ptabs"></div>
@@ -67,7 +68,7 @@ label.l{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
 <input id="nm" placeholder="お客様の名前(例: Aさん)" style="width:100%">
 <div class="row" style="margin-top:6px">
 <span class="sub">来店</span><input id="ar" type="time" style="width:110px">
-<span class="sub">退店</span><input id="lv" type="time" value="23:00" style="width:110px">
+
 <span class="sp"></span><button class="b p" data-a="add">追加</button>
 </div>
 </div>
@@ -96,7 +97,7 @@ function amount(g){var t=g.drinks*S.set.drinkPrice;for(var p in g.bots)t+=Number
 function el(g){return g.talked+(g.run?now()-g.run:0)}
 function fmt(ms){var s=Math.round(Math.abs(ms)/1000),m=Math.floor(s/60);s=s%60;return m+"<small>分</small> "+("0"+s).slice(-2)+"<small>秒</small>"}
 function mins(t){var a=t.split(":");return+a[0]*60+ +a[1]}
-function stay(g){var d=mins(g.lv)-mins(g.ar);return d<=0?d+1440:d}
+function stay(g){var d=mins(g.lv||hm(new Date()))-mins(g.ar);return d<0?d+1440:d}
 function leaveInfo(g){var n=new Date(),nm=n.getHours()*60+n.getMinutes(),a=mins(g.ar),l=mins(g.lv),day=864e5,t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
 var A=t0+a*6e4,L=t0+l*6e4;if(l<=a){if(nm<l)A-=day;else L+=day}
 return{started:now()>=A,rem:L-now()}}
@@ -118,9 +119,9 @@ var tabs='<div class="tabs">'+S.guests.map(function(x){return'<button class="t" 
 var chips=S.set.bottles.map(function(b){return'<span class="chip"><button data-a="b-" data-id="'+id+'" data-p="'+b.p+'">−</button><span>'+b.p.toLocaleString()+'×'+(g.bots[b.p]||0)+'</span><button data-a="b+" data-id="'+id+'" data-p="'+b.p+'">＋</button></span>'}).join("");
 var oc=g.oth.map(function(o,i){return'<span class="chip"><span style="padding-left:10px">'+esc(o.n)+' '+yen(o.a)+'('+omin(o)+'分)</span><button data-a="odel" data-id="'+id+'" data-i="'+i+'">×</button></span>'}).join("");
 return '<div class="card'+(g.run?" run":"")+'">'+
-'<div class="row"><b style="font-size:18px">'+esc(g.name)+'</b><span class="sp"></span><button class="b s" data-a="del" data-id="'+id+'">'+(pend===id?"本当に削除":"削除")+'</button></div>'+
-'<div class="sub">'+g.ar+"〜"+g.lv+"(滞在"+stay(g)+'分) <span data-lv="'+id+'"></span></div>'+
-'<div class="row" style="flex-wrap:nowrap;margin-top:8px"><div class="big" data-rem="'+id+'"></div><span class="sp"></span><button class="b p" style="min-width:100px;padding:12px" data-a="tog" data-id="'+id+'">'+(g.run?"⏸ 停止":"▶ 話す")+'</button></div>'+
+'<div class="row"><b style="font-size:18px">'+esc(g.name)+'</b><span class="sp"></span><button class="b s" data-a="'+(g.lv?"unleave":"leave")+'" data-id="'+id+'">'+(g.lv?"退店を取り消す":"退店")+'</button><button class="b s" data-a="del" data-id="'+id+'">'+(pend===id?"本当に削除":"削除")+'</button></div>'+
+'<div class="sub">来店 '+g.ar+(g.lv?" / 退店 "+g.lv:"")+' / <span data-lv="'+id+'"></span></div>'+
+'<div class="row" style="flex-wrap:nowrap;margin-top:8px"><div class="big" data-rem="'+id+'"></div><span class="sp"></span>'+(g.lv?'<b>退店済み</b>':'<button class="b p" style="min-width:100px;padding:12px" data-a="tog" data-id="'+id+'">'+(g.run?"⏸ 停止":"▶ 話す")+'</button>')+'</div>'+
 '<div class="bar"><i data-bar="'+id+'"></i></div>'+
 '<div class="row"><b data-info="'+id+'"></b><span class="sp"></span><b>'+yen(amount(g))+'</b></div>'+
 '<div class="row" style="margin-top:8px"><span class="chip"><button data-a="d-" data-id="'+id+'">−</button><span>キャスドリ ×'+g.drinks+'</span><button data-a="d+" data-id="'+id+'">＋</button></span>'+
@@ -133,7 +134,7 @@ return '<div class="card'+(g.run?" run":"")+'">'+
 function ptabs(){return S.guests.length?'<div class="tabs">'+S.guests.map(function(x){return'<button class="t" data-t="'+x.id+'" data-a="sel" data-id="'+x.id+'">'+esc(x.name)+'</button>'}).join("")+'<button class="t" data-a="showadd">＋</button></div>':""}
 function bl(g){var a=[];S.set.bottles.forEach(function(b){if(g.bots[b.p])a.push(b.p.toLocaleString()+"円×"+g.bots[b.p])});g.oth.forEach(function(o){a.push(o.n+yen(o.a))});return a}
 function sumLines(){return S.guests.map(function(g){
-return g.name+" ("+g.ar+"〜"+g.lv+")\n  キャスドリ "+g.drinks+"杯 / ボトル・その他 "+(bl(g).join(", ")||"なし")+"\n  合計 "+yen(amount(g))+" / 会話 "+Math.round(el(g)/60000)+"分(設定 "+totalMin(g)+"分)"})}
+return g.name+" ("+g.ar+"〜"+(g.lv||"在店中")+")\n  キャスドリ "+g.drinks+"杯 / ボトル・その他 "+(bl(g).join(", ")||"なし")+"\n  合計 "+yen(amount(g))+" / 会話 "+Math.round(el(g)/60000)+"分(設定 "+totalMin(g)+"分)"})}
 function viewSum(){
 if(!S.guests.length)return'<div class="empty">まだお客様がいません</div>';
 var tot=0,tm=0,rows=S.guests.map(function(g){tot+=amount(g);tm+=el(g);
@@ -161,12 +162,12 @@ var tm=totalMin(g)*6e4,rem=tm-el(g),w=S.set.warn*6e4;
 if(g.run){if(rem>w)g.nw=false;if(rem>0)g.ne=false;
 if(w>0&&rem<=w&&rem>0&&!g.nw){g.nw=true;toast(g.name+"さん あと"+Math.ceil(rem/6e4)+"分で時間です",true)}
 if(rem<=0&&!g.ne){g.ne=true;toast(g.name+"さん お話時間になりました")}}
-var t=$('[data-t="'+g.id+'"]');if(t)t.className="t"+(g.id===S.sel?" on":"")+(g.run?" r":"")+(rem<=0?" o":w>0&&rem<=w?" n":"");
+var t=$('[data-t="'+g.id+'"]');if(t)t.className="t"+(g.id===S.sel?" on":"")+(g.run?" r":"")+(g.lv?" lf":rem<=0?" o":w>0&&rem<=w?" n":"");
 var r=$('[data-rem="'+g.id+'"]');if(!r)return;
 r.innerHTML="<small>"+(rem<0?"超過 ":"残り ")+"</small>"+fmt(rem);r.className="big"+(rem<=0?" over":w>0&&rem<=w?" near":"");
 var b=$('[data-bar="'+g.id+'"]');if(b)b.style.width=Math.min(100,el(g)/tm*100)+"%";
 var i=$('[data-info="'+g.id+'"]');if(i)i.textContent="話した "+Math.floor(el(g)/6e4)+" / "+totalMin(g)+"分";
-var l=$('[data-lv="'+g.id+'"]');if(l){var v=leaveInfo(g);l.textContent=!v.started?"/ 来店前":v.rem>0?"/ 退店まで"+Math.floor(v.rem/6e4)+"分":"/ 退店時刻を過ぎました"}})}
+var l=$('[data-lv="'+g.id+'"]');if(l)l.textContent="滞在"+stay(g)+"分"})}
 setInterval(tick,1000);setInterval(save,10000);
 
 document.addEventListener("click",function(e){
@@ -175,7 +176,9 @@ if(t.dataset.tab){tab=t.dataset.tab;pend=null;render();return}
 var a=t.dataset.a,g=G(t.dataset.id),p=t.dataset.p;
 if(a!=="del"&&a!=="reset")pend=null;
 if(a==="add"){var n=$("#nm").value.trim();if(!n){$("#nm").focus();return}
-var id=now();S.guests.push({id:id,name:n,ar:$("#ar").value||hm(new Date()),lv:$("#lv").value||"23:00",drinks:0,bots:{},oth:[],talked:0,run:null});S.sel=id;showAdd=false;$("#nm").value="";$("#ar").value=hm(new Date())}
+var id=now();S.guests.push({id:id,name:n,ar:$("#ar").value||hm(new Date()),lv:null,drinks:0,bots:{},oth:[],talked:0,run:null});S.sel=id;showAdd=false;$("#nm").value="";$("#ar").value=hm(new Date())}
+else if(a==="leave"){if(g.run){g.talked+=now()-g.run;g.run=null}g.lv=hm(new Date())}
+else if(a==="unleave")g.lv=null;
 else if(a==="sel")S.sel=g.id;
 else if(a==="showadd")showAdd=!showAdd;
 else if(a==="tog"){if(g.run){g.talked+=now()-g.run;g.run=null}else{stopAll();g.run=now();if(S.set.sound){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(x){}}}}
